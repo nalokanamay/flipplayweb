@@ -1,0 +1,90 @@
+[
+    {
+        "id": 1797993053,
+        "title": "Secondhand",
+        "type": "MUSIK",
+        "creator": "Don Toliver",
+        "year": 2026,
+        "durationOrGenre": "Afrobeats",
+        "extra": "Genre: Afrobeats",
+        "rating": "96% Cocok",
+        "accent": "#7C3AED"
+    },
+    {
+        "id": 1797987920,
+        "title": "3726 mdpl",
+        "type": "FILM",
+        "creator": "Fajar Bustomi",
+        "year": 2026,
+        "durationOrGenre": 94,
+        "extra": "94 menit",
+        "rating": "96% Cocok",
+        "accent": "#D97706"
+    },
+    {
+        "id": 1794560856,
+        "title": "What If I call",
+        "type": "MUSIK",
+        "creator": "Alex Crichton",
+        "year": 2026,
+        "durationOrGenre": "pop",
+        "extra": "Genre: pop",
+        "rating": "96% Cocok",
+        "accent": "#DB2777"
+    },
+    {
+        "id": 1794560733,
+        "title": "Jangan Buang Ibu",
+        "type": "FILM",
+        "creator": "Hadrah Daeng Ratu",
+        "year": 2026,
+        "durationOrGenre": 119,
+        "extra": "119 menit",
+        "rating": "96% Cocok",
+        "accent": "#059669"
+    },
+    {
+        "id": 1,
+        "title": "Interstellar",
+        "type": "FILM",
+        "creator": "Christopher Nolan",
+        "year": 2014,
+        "durationOrGenre": 169,
+        "extra": "169 menit \u2022 Sci-Fi \/ Adventure",
+        "rating": "98% Cocok",
+        "accent": "#1D4ED8"
+    },
+    {
+        "id": 2,
+        "title": "Dune: Part Two",
+        "type": "FILM",
+        "creator": "Denis Villeneuve",
+        "year": 2024,
+        "durationOrGenre": 166,
+        "extra": "166 menit \u2022 Sci-Fi \/ Action",
+        "rating": "97% Cocok",
+        "accent": "#B45309"
+    },
+    {
+        "id": 3,
+        "title": "Bohemian Rhapsody",
+        "type": "MUSIK",
+        "creator": "Queen",
+        "year": 1975,
+        "durationOrGenre": "Rock",
+        "extra": "Genre: Rock",
+        "rating": "99% Cocok",
+        "accent": "#7C3AED"
+    },
+    {
+        "id": 4,
+        "title": "Sepatu",
+        "type": "MUSIK",
+        "creator": "Tulus",
+        "year": 2014,
+        "durationOrGenre": "Pop",
+        "extra": "Genre: Pop",
+        "rating": "95% Cocok",
+        "accent": "#059669"
+    }
+]

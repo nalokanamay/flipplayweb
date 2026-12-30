@@ -1,0 +1,69 @@
+### 1. [Happy Path] Tambah Media Baru (Harus 201 Created)
+POST http://127.0.0.1:8000/api/media
+Accept: application/json
+Content-Type: application/json
+
+{
+    "title": "Interstellar",
+    "type": "Movie",
+    "genre": "Sci-Fi",
+    "release_year": 2014
+}
+
+### 2. [Failure Path] Tambah Media Judul Kosong / Duplikat (Harus 422 Unprocessable Entity)
+POST http://127.0.0.1:8000/api/media
+Accept: application/json
+Content-Type: application/json
+
+{
+    "title": "",
+    "type": "Movie",
+    "genre": "Sci-Fi"
+}
+
+### 3. [Happy Path] Lihat Semua Media & Filter Pencarian (Harus 200 OK)
+GET http://127.0.0.1:8000/api/media?search=Inter
+Accept: application/json
+
+### 4. [Happy Path] Tambahkan Media 1 ke Koleksi User 1 (Harus 200 OK)
+POST http://127.0.0.1:8000/api/users/1/collection
+Accept: application/json
+Content-Type: application/json
+
+{
+    "media_id": 1
+}
+
+### 5. [Failure Path] Tambahkan Media yang Sama Dua Kali (Harus 409 Conflict)
+POST http://127.0.0.1:8000/api/users/1/collection
+Accept: application/json
+Content-Type: application/json
+
+{
+    "media_id": 1
+}
+
+### 6. [Happy Path] Lihat Detail Media 1 beserta Kolektor / whenLoaded (Harus 200 OK)
+GET http://127.0.0.1:8000/api/media/1
+Accept: application/json
+
+### 7. [Happy Path] Lihat Koleksi Media Milik User 1 (Harus 200 OK)
+GET http://127.0.0.1:8000/api/users/1/collection
+Accept: application/json
+
+### 8. [Happy Path] Update Sebagian Data Media 1 / PATCH (Harus 200 OK)
+PATCH http://127.0.0.1:8000/api/media/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "genre": "Sci-Fi / Adventure"
+}
+
+### 9. [Happy Path] Hapus Media 1 dari Koleksi User 1 / Detach (Harus 200 OK)
+DELETE http://127.0.0.1:8000/api/users/1/collection/1
+Accept: application/json
+
+### 10. [Happy Path] Hapus Media 1 dari FlipPlay (Harus 200 OK)
+DELETE http://127.0.0.1:8000/api/media/1
+Accept: application/json

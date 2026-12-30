@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Perpustakaan</title></head>
+<body>
+<h1>Katalog Buku</h1>
+<p><input id="token" type="password" placeholder="Tempel token admin"> <button id="save">Simpan token</button></p>
+<form id="form">
+  <p><input name="title" placeholder="Judul"> <small id="error-title"></small></p>
+  <p><input name="author" placeholder="Penulis"> <small id="error-author"></small></p>
+  <button type="submit">Tambah buku</button>
+</form>
+<p id="status" role="status"></p>
+<ul id="list"></ul>
+<script>
+const API_BASE_URL = 'http://localhost:8000/api';
+const $ = (s) => document.querySelector(s);
+
+async function apiFetch(endpoint, options = {}) {
+  const headers = { Accept: 'application/json' };
+  const token = localStorage.getItem('library_token');
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(API_BASE_URL + endpoint, { ...options, headers });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw Object.assign(new Error(body?.message || `Error ${res.status}`), { status: res.status, errors: body?.errors });
+  return body;
+}
+
+async function getBooks() {
+  $('#status').textContent = 'Memuat data...';
+  try {
+    const { data } = await apiFetch('/books');
+    $('#list').replaceChildren(...data.map((book) => {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.textContent = 'Hapus';
+      button.onclick = () => deleteBook(book.id, button);
+      li.append(`${book.title}, ${book.author} `, button);
+      return li;
+    }));
+    $('#status').textContent = '';
+  } catch (err) { $('#status').textContent = `Gagal memuat: ${err.message}`; }
+}
+
+async function deleteBook(id, button) {
+  if (!confirm('Yakin ingin menghapus buku ini?')) return;
+  button.disabled = true;
+  $('#status').textContent = 'Menghapus...';
+  try { await apiFetch(`/books/${id}`, { method: 'DELETE' }); await getBooks(); }
+  catch (err) { $('#status').textContent = `Gagal menghapus: ${err.message}`; button.disabled = false; }
+}
+
+$('#form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target, button = form.querySelector('button');
+  form.querySelectorAll('small').forEach((el) => (el.textContent = ''));
+  button.disabled = true;
+  $('#status').textContent = 'Menyimpan...';
+  try {
+    await apiFetch('/books', { method: 'POST', body: new FormData(form) });
+    form.reset();
+    await getBooks();
+  } catch (err) {
+    $('#status').textContent = err.status === 422 ? 'Periksa isian form.' : err.message;
+    Object.entries(err.errors || {}).forEach(([field, msg]) => {
+      const el = $(`#error-${field}`);
+      if (el) el.textContent = msg[0];
+    });
+  } finally { button.disabled = false; }
+};
+$('#save').onclick = () => { localStorage.setItem('library_token', $('#token').value.trim()); $('#token').value = ''; };
+getBooks();
+</script>
+</body></html>

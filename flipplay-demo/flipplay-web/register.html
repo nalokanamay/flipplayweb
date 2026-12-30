@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar | FlipPlay</title><link rel="stylesheet" href="style.css"></head>
+<body><nav></nav><main>
+<h1>Buat akun</h1><form class="box"><label>Nama<input name="name" type="text" ></label><small data-error="name"></small><label>Email<input name="email" type="email" ></label><small data-error="email"></small><label>Password (minimal 8 karakter)<input name="password" type="password" ></label><small data-error="password"></small><label>Ulangi password<input name="password_confirmation" type="password" ></label><small data-error="password_confirmation"></small><button type="submit">Daftar</button><p class="status" role="alert"></p></form>
+</main><script src="config.js"></script><script src="app.js"></script>
+<script>
+renderNav();
+handleForm($('form'), async (data) => {
+  await apiFetch('/auth/register', { method: 'POST', body: JSON.stringify(Object.fromEntries(data)) });
+  sessionStorage.setItem('flash', 'Registrasi berhasil, silakan masuk.');
+  location.href = 'login.html';
+});
+</script></body></html>

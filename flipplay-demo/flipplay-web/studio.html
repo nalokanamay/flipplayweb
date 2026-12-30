@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Studio | FlipPlay</title><link rel="stylesheet" href="style.css"></head>
+<body><nav></nav><main>
+<h1>Creator Studio</h1><form class="box"><h2 id="mode">Tambah konten</h2><label>Judul<input name="title" type="text" ></label><small data-error="title"></small><label>Jenis (Movie, Music, Podcast)<input name="type" type="text" ></label><small data-error="type"></small><label>Genre<input name="genre" type="text" ></label><small data-error="genre"></small><label>Tahun rilis<input name="release_year" type="number" ></label><small data-error="release_year"></small><label>Cover (jpg, png, webp, maks 2 MB)<input name="cover" type="file" accept="image/*"></label><small data-error="cover"></small><button type="button" id="cancel">Kosongkan form</button> <button type="submit">Simpan</button><p class="status" role="alert"></p></form><p id="list-status" role="status"></p><div id="list" class="grid"></div><div id="pages"></div>
+</main><script src="config.js"></script><script src="app.js"></script>
+<script>
+renderNav();
+// route guard (keamanan sebenarnya tetap di middleware backend)
+if (!canCreate()) {
+  // alihkan tanpa menghapus sesi user yang sedang login
+  sessionStorage.setItem('flash', 'Masuk sebagai creator untuk membuka Creator Studio.');
+  location.href = 'login.html';
+}
+else {
+  const form = $('form');
+  let editId = null;
+  let items = [];
+  const actions = (m) => `<button data-edit="${m.id}">Ubah</button> <button data-del="${m.id}">Hapus</button>`;
+  const refresh = async () => (items = await loadMedia(1, actions, '/creator/media'));
+  const reset = () => { editId = null; form.reset(); $('#mode').textContent = 'Tambah konten'; };
+  $('#cancel').onclick = reset;
+  $('#pages').addEventListener('click', () => (items = []));
+
+  handleForm(form, async (data) => {
+    if (!data.get('cover').size) data.delete('cover');
+    if (editId) data.append('_method', 'PATCH'); // PHP tidak membaca multipart pada PATCH
+    await apiFetch(editId ? `/creator/media/${editId}` : '/creator/media', { method: 'POST', body: data });
+    reset();
+    form.querySelector('.status').textContent = 'Konten tersimpan.';
+    refresh();
+  });
+
+  $('#list').addEventListener('click', async (e) => {
+    const { edit, del } = e.target.dataset;
+    if (edit) {
+      // ambil dari API supaya benar juga di halaman 2 dan seterusnya
+      e.target.disabled = true;
+      e.target.textContent = 'Memuat...';
+      try {
+        const { data } = await apiFetch(`/creator/media/${edit}`);
+        ['title', 'type', 'genre', 'release_year'].forEach((k) => (form.elements[k].value = data[k] ?? ''));
+        editId = data.id;
+        $('#mode').textContent = `Ubah: ${data.title}`;
+        form.scrollIntoView();
+      } catch (err) { $('#list-status').textContent = err.message; }
+      e.target.disabled = false;
+      e.target.textContent = 'Ubah';
+    }
+    if (del && confirm('Hapus konten ini? Tidak bisa dibatalkan.')) {
+      e.target.disabled = true;
+      $('#list-status').textContent = 'Menghapus...';
+      try { await apiFetch(`/creator/media/${del}`, { method: 'DELETE' }); await refresh(); }
+      catch (err) { $('#list-status').textContent = err.message; e.target.disabled = false; }
+    }
+  });
+  refresh();
+}
+</script></body></html>
