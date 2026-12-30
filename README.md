@@ -4,7 +4,7 @@ Katalog media dengan backend Laravel 13 + JWT (`flipplay-demo/flipplay-api`) dan
 
 ## Instalasi dan Menjalankan
 
-Kebutuhan: PHP 8.3+, Composer, VS Code Live Server.
+Kebutuhan: PHP 8.4.1+, Composer, VS Code Live Server.
 
 ### Backend
 ```bash
@@ -43,3 +43,13 @@ Buka folder `flipplay-demo/flipplay-web` dengan Live Server (port 5500). Alamat 
 
 ## Pengujian API
 Import `flipplay-demo/FlipPlay.postman_collection.json` ke Postman, jalankan `php artisan db:seed` dulu, lalu jalankan request berurutan. Pada request upload, pilih file di tab Body.
+
+## Fitur Baru (UAP): Arsip Konten
+Creator dapat menarik sementara konten dari katalog pengguna tanpa menghapus datanya, lalu mengembalikannya.
+
+- `PATCH /api/creator/media/{id}/archive`
+- `PATCH /api/creator/media/{id}/restore`
+- `GET /api/creator/media?status=active|archived`
+
+## Kendala / Belum Selesai
+Tidak ada.
