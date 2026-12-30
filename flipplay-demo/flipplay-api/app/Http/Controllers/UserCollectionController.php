@@ -12,7 +12,7 @@ class UserCollectionController extends Controller
     public function show(User $user)
     {
         abort_unless(auth('api')->id() === $user->id, 403, 'Bukan koleksimu');
-        $user->load('media');
+        $user->load(['media' => fn ($q) => $q->where('status', 'active')]);
         return new UserResource($user);
     }
 
@@ -20,7 +20,7 @@ class UserCollectionController extends Controller
     {
         abort_unless(auth('api')->id() === $user->id, 403, 'Bukan koleksimu');
         $request->validate([
-            'media_id' => 'required|exists:media,id',
+            'media_id' => 'required|exists:media,id,status,active',
         ]);
 
         if ($user->media()->where('media_id', $request->media_id)->exists()) {

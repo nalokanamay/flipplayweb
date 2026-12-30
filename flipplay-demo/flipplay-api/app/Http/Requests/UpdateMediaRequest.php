@@ -17,6 +17,7 @@ class UpdateMediaRequest extends FormRequest
 
         return [
             'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status' => 'prohibited',
             'title' => 'sometimes|required|string|max:255|unique:media,title,' . $mediaId,
             'type' => 'sometimes|required|string|max:100',
             'genre' => 'sometimes|required|string|max:100',

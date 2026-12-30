@@ -31,5 +31,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('media', [MediaController::class, 'store']);
         Route::match(['put', 'patch'], 'media/{medium}', [MediaController::class, 'update']);
         Route::delete('media/{medium}', [MediaController::class, 'destroy']);
+        Route::patch('media/{medium}/archive', [MediaController::class, 'archive']);
+        Route::patch('media/{medium}/restore', [MediaController::class, 'restore']);
     });
 });

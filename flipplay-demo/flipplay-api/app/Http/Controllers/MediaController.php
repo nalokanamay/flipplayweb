@@ -13,7 +13,8 @@ class MediaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Media::query();
+        // katalog publik hanya menampilkan media aktif
+        $query = Media::where('status', 'active');
 
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
@@ -24,13 +25,29 @@ class MediaController extends Controller
     }
 
     // daftar konten milik creator (dan data lama tanpa pemilik)
-    public function mine()
+    public function mine(Request $request)
     {
+        $request->validate(['status' => 'nullable|in:active,archived']);
         $id = auth('api')->id();
         $media = Media::where(fn ($q) => $q->where('user_id', $id)->orWhereNull('user_id'))
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest('id')->paginate(10);
 
         return MediaResource::collection($media);
+    }
+
+    public function archive(Media $medium)
+    {
+        $this->checkOwner($medium);
+        $medium->update(['status' => 'archived']);
+        return new MediaResource($medium);
+    }
+
+    public function restore(Media $medium)
+    {
+        $this->checkOwner($medium);
+        $medium->update(['status' => 'active']);
+        return new MediaResource($medium);
     }
 
     public function studioShow(Media $medium)
@@ -53,7 +70,8 @@ class MediaController extends Controller
 
     public function show(Media $medium)
     {
-                return new MediaResource($medium);
+        abort_if($medium->status === 'archived', 404, 'Media tidak ditemukan');
+        return new MediaResource($medium);
     }
 
     public function update(UpdateMediaRequest $request, Media $medium)

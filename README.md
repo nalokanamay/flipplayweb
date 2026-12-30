@@ -36,6 +36,8 @@ Buka folder `flipplay-demo/flipplay-web` dengan Live Server (port 5500). Alamat 
 | Daftar akun | Buka `register.html` (role user) |
 | Login dan logout | Menu Masuk / Keluar |
 | Creator Studio: tambah, ubah, hapus, upload cover | Login sebagai creator, buka Creator Studio |
+| Arsipkan dan kembalikan media | Login creator, Creator Studio, tombol Arsipkan / Kembalikan. Media arsip tidak tampil di katalog |
+| Saring status | Creator Studio, pilihan "Saring status" (Semua, Aktif, Diarsipkan) |
 | Cari media | API: `GET /api/media?search=` |
 | Koleksi pengguna | API: `/api/users/{user}/collection` (lihat, tambah, hapus) |
 

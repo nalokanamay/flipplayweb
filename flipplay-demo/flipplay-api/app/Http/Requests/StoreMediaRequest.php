@@ -15,6 +15,7 @@ class StoreMediaRequest extends FormRequest
     {
         return [
             'cover' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status' => 'prohibited',
             'title' => 'required|string|max:255|unique:media,title',
             'type' => 'required|string|max:100',
             'genre' => 'required|string|max:100',

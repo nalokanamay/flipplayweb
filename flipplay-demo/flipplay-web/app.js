@@ -76,7 +76,7 @@ async function loadMedia(page = 1, actions, path = '/media') {
   const status = $('#list-status');
   status.textContent = 'Memuat konten...';
   try {
-    const { data, meta } = await apiFetch(`${path}?page=${page}`);
+    const { data, meta } = await apiFetch(`${path}${path.includes('?') ? '&' : '?'}page=${page}`);
     status.textContent = data.length ? '' : 'Belum ada konten.';
     $('#list').innerHTML = data.map((m) => card(m, actions?.(m))).join('');
     $('#pages').innerHTML = [['Sebelumnya', page - 1], ['Berikutnya', page + 1]]

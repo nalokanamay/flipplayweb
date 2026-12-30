@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creator Studio | FlipPlay</title><link rel="stylesheet" href="style.css"></head>
 <body><nav></nav><main>
-<h1>Creator Studio</h1><form class="box"><h2 id="mode">Tambah konten</h2><label>Judul<input name="title" type="text" ></label><small data-error="title"></small><label>Jenis (Movie, Music, Podcast)<input name="type" type="text" ></label><small data-error="type"></small><label>Genre<input name="genre" type="text" ></label><small data-error="genre"></small><label>Tahun rilis<input name="release_year" type="number" ></label><small data-error="release_year"></small><label>Cover (jpg, png, webp, maks 2 MB)<input name="cover" type="file" accept="image/*"></label><small data-error="cover"></small><button type="button" id="cancel">Kosongkan form</button> <button type="submit">Simpan</button><p class="status" role="alert"></p></form><p id="list-status" role="status"></p><div id="list" class="grid"></div><div id="pages"></div>
+<h1>Creator Studio</h1><form class="box"><h2 id="mode">Tambah konten</h2><label>Judul<input name="title" type="text" ></label><small data-error="title"></small><label>Jenis (Movie, Music, Podcast)<input name="type" type="text" ></label><small data-error="type"></small><label>Genre<input name="genre" type="text" ></label><small data-error="genre"></small><label>Tahun rilis<input name="release_year" type="number" ></label><small data-error="release_year"></small><label>Cover (jpg, png, webp, maks 2 MB)<input name="cover" type="file" accept="image/*"></label><small data-error="cover"></small><button type="button" id="cancel">Kosongkan form</button> <button type="submit">Simpan</button><p class="status" role="alert"></p></form><label>Saring status<select id="filter"><option value="">Semua</option><option value="active">Aktif</option><option value="archived">Diarsipkan</option></select></label><p id="list-status" role="status"></p><div id="list" class="grid"></div><div id="pages"></div>
 </main><script src="config.js"></script><script src="app.js"></script>
 <script>
 renderNav();
@@ -16,8 +16,14 @@ else {
   const form = $('form');
   let editId = null;
   let items = [];
-  const actions = (m) => `<button data-edit="${m.id}">Ubah</button> <button data-del="${m.id}">Hapus</button>`;
-  const refresh = async () => (items = await loadMedia(1, actions, '/creator/media'));
+  const actions = (m) => `<p>Status: <strong>${m.status === 'archived' ? 'Diarsipkan' : 'Aktif'}</strong></p>
+    <button data-edit="${m.id}">Ubah</button> <button data-del="${m.id}">Hapus</button>
+    ${m.status === 'archived'
+      ? `<button data-restore="${m.id}">Kembalikan</button>`
+      : `<button data-archive="${m.id}">Arsipkan</button>`}`;
+  const listPath = () => '/creator/media' + ($('#filter').value ? `?status=${$('#filter').value}` : '');
+  const refresh = async () => (items = await loadMedia(1, actions, listPath()));
+  $('#filter').onchange = refresh;
   const reset = () => { editId = null; form.reset(); $('#mode').textContent = 'Tambah konten'; };
   $('#cancel').onclick = reset;
   $('#pages').addEventListener('click', () => (items = []));
@@ -32,7 +38,14 @@ else {
   });
 
   $('#list').addEventListener('click', async (e) => {
-    const { edit, del } = e.target.dataset;
+    const { edit, del, archive, restore } = e.target.dataset;
+    if (archive || restore) {
+      e.target.disabled = true;
+      try {
+        await apiFetch(`/creator/media/${archive || restore}/${archive ? 'archive' : 'restore'}`, { method: 'PATCH' });
+        await refresh();
+      } catch (err) { $('#list-status').textContent = err.message; e.target.disabled = false; }
+    }
     if (edit) {
       // ambil dari API supaya benar juga di halaman 2 dan seterusnya
       e.target.disabled = true;

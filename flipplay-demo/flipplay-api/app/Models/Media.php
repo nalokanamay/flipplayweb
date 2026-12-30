@@ -15,7 +15,10 @@ class Media extends Model
         'release_year',
         'user_id',
         'cover_path',
+        'status',
     ];
+
+    protected $attributes = ['status' => 'active'];
 
     public function users()
     {
